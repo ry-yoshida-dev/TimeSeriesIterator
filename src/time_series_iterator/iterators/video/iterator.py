@@ -88,7 +88,7 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
         -------
         bool: Whether a video file remained to open.
         """
-        file_index = self.file_id_manager.next_id
+        file_index = self.file_id_manager.next_id()
         if file_index >= len(self.paths):
             return False
 

@@ -121,7 +121,7 @@ class TimeSeriesIterator(ABC):
         ------
         StopIteration: If the time id lies past the configured end.
         """
-        self.time_id: int = self.time_id_manager.next_id
+        self.time_id: int = self.time_id_manager.next_id()
 
         if self.params.is_exceeded_end_time_id(self.time_id):
             raise StopIteration

@@ -122,7 +122,7 @@ class SignalIterator(TimeSeriesIterator, source_type=SourceType.SIGNAL):
         -------
         NumericArray | None: The next sample, or None past the last one.
         """
-        index = self.sample_id_manager.next_id
+        index = self.sample_id_manager.next_id()
         if index >= len(self.source):
             return None
         return self.source.read(index)
@@ -136,7 +136,7 @@ class SignalIterator(TimeSeriesIterator, source_type=SourceType.SIGNAL):
         -------
         bool: Whether a sample remained to skip.
         """
-        return self.sample_id_manager.next_id < len(self.source)
+        return self.sample_id_manager.next_id() < len(self.source)
 
     @override
     def get_sample(self, time_id: int) -> NumericArray:

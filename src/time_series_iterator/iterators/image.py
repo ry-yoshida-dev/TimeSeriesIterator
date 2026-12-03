@@ -63,7 +63,7 @@ class ImageIterator(FileTimeSeriesIterator, source_type=SourceType.IMAGE):
         -------
         NumericArray | None: The next data from the image iterator.
         """
-        index = self.file_id_manager.next_id
+        index = self.file_id_manager.next_id()
         if index >= len(self.paths):
             return None
         return cv2.imread(self.paths[index])
@@ -77,7 +77,7 @@ class ImageIterator(FileTimeSeriesIterator, source_type=SourceType.IMAGE):
         -------
         bool: Whether an image remained to skip.
         """
-        index = self.file_id_manager.next_id
+        index = self.file_id_manager.next_id()
         return index < len(self.paths)
 
     @override
