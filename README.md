@@ -18,7 +18,7 @@ See [src/time_series_iterator/iterators/](src/time_series_iterator/iterators/REA
 pip install .
 ```
 
-Videos are decoded by [VideoHandler](https://github.com/ry-yoshida-dev/VideoHandler), which installs torchcodec. `VideoBackend.TORCHCODEC` needs the system FFmpeg (versions 4 to 9), and decodes on a CUDA GPU when the CUDA build of torchcodec is installed, as VideoHandler's README describes.
+Videos are decoded by [VideoHandler](https://github.com/ry-yoshida-dev/VideoHandler), which installs torchcodec. `VideoBackend.TORCHCODEC` needs the system FFmpeg (versions 4 to 9), which an application can make available at start with [FFmpegInstaller](https://github.com/ry-yoshida-dev/FFmpegInstaller), and decodes on a CUDA GPU when the CUDA build of torchcodec is installed, as VideoHandler's README describes.
 
 ## Usage
 
