@@ -3,6 +3,6 @@ opencv-contrib-python
 torch
 id-manager @ git+https://github.com/ry-yoshida-dev/IDManager.git
 id-manager>=0.2.0
-video-handler @ git+https://github.com/ry-yoshida-dev/VideoHandler.git
+video-handler @ git+https://github.com/ry-yoshida-dev/VideoHandler.git@main
 progress-bar[tqdm] @ git+https://github.com/ry-yoshida-dev/ProgressBar.git
 torch_modules @ git+https://github.com/ry-yoshida-dev/TorchModules.git
