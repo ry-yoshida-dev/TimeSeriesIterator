@@ -1,10 +1,14 @@
-from typing import override
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, override
 
 import numpy as np
-import torch
 from numpy.typing import ArrayLike
 
-from ....types import NumericArray
+from ....types import NumericArray, is_tensor
+
+if TYPE_CHECKING:
+    import torch
 from ..source import SignalSource
 
 
@@ -35,9 +39,7 @@ class ArraySignalSource(SignalSource):
         TypeError: If the elements are not integers or real floats.
         ValueError: If the data has no time axis or no samples.
         """
-        array: NumericArray = (
-            data if isinstance(data, torch.Tensor) else np.asarray(data)
-        )
+        array: NumericArray = data if is_tensor(data) else np.asarray(data)
         self._validate(array)
         self.data: NumericArray = array
 
@@ -55,11 +57,13 @@ class ArraySignalSource(SignalSource):
         TypeError: If the elements are not integers or real floats.
         ValueError: If the data has no time axis or no samples.
         """
-        is_numeric = (
-            not (array.is_complex() or array.dtype == torch.bool)
-            if isinstance(array, torch.Tensor)
-            else array.dtype.kind in "iuf"
-        )
+        if is_tensor(array):
+            # Already imported, since the array is a tensor.
+            import torch
+
+            is_numeric = not (array.is_complex() or array.dtype == torch.bool)
+        else:
+            is_numeric = array.dtype.kind in "iuf"
         if not is_numeric:
             raise TypeError(
                 f"Signal elements must be integers or real floats, got {array.dtype}"

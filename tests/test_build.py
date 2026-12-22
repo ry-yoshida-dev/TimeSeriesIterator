@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from functools import cached_property
@@ -18,6 +20,21 @@ from time_series_iterator import (
 
 
 class BuildTest(unittest.TestCase):
+    def test_image_iteration_does_not_import_torch(self) -> None:
+        image_path = str(self.directory / "image.png")
+        _ = cv2.imwrite(image_path, np.zeros((4, 4, 3), dtype=np.uint8))
+        script = (
+            "import sys\n"
+            + "from time_series_iterator import SourceType, TimeSeriesIterator\n"
+            + f"with TimeSeriesIterator.build(SourceType.IMAGE, [{image_path!r}]) as it:\n"
+            + "    list(it)\n"
+            + "print('torch' in sys.modules)\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=True
+        )
+        self.assertEqual(result.stdout.strip(), "False")
+
     @cached_property
     def directory(self) -> Path:
         temporary_directory = tempfile.TemporaryDirectory()

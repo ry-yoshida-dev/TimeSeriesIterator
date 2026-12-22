@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Iterator
+from importlib import import_module
 from types import TracebackType
 from typing import ClassVar, Self
 
@@ -30,6 +31,10 @@ class TimeSeriesIterator(ABC):
     """
 
     _iterator_types: ClassVar[dict[SourceType, type[TimeSeriesIterator]]] = {}
+    # Iterators whose dependencies import torch register on first use, not at package import.
+    _lazy_iterator_modules: ClassVar[dict[SourceType, str]] = {
+        SourceType.VIDEO: "time_series_iterator.iterators.video",
+    }
     _source_type: ClassVar[SourceType]
 
     def __init_subclass__(cls, source_type: SourceType | None = None) -> None:
@@ -383,6 +388,9 @@ class TimeSeriesIterator(ABC):
         ValueError: If a signal file's suffix is unknown.
         TypeError: If source_type is SourceType.VIDEO and parameters is not a VideoIterationParameters.
         """
+        lazy_module = TimeSeriesIterator._lazy_iterator_modules.get(source_type)
+        if lazy_module is not None:
+            _ = import_module(lazy_module)
         iterator_type = TimeSeriesIterator._iterator_types.get(source_type)
         if iterator_type is None:
             raise NotImplementedError(f"No iterator reads {source_type}")
