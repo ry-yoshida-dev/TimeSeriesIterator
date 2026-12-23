@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, TypeIs
+from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import NDArray
 
 if TYPE_CHECKING:
     import torch
+
+    # typing has TypeIs from Python 3.13 on; annotations are not evaluated, so it is read only here.
+    from typing_extensions import TypeIs
 
 # A `type` alias is evaluated lazily, so importing it does not import torch.
 type NumericArray = NDArray[np.integer | np.floating] | torch.Tensor
