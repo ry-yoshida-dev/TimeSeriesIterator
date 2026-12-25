@@ -194,7 +194,7 @@ wheels = [
 [[package]]
 name = "id-manager"
 version = "0.2.0"
-source = { git = "https://github.com/ry-yoshida-dev/IDManager.git#8b660bdcceb4ac2a274e54e628a0b43e6977b18a" }
+source = { git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=main#8b660bdcceb4ac2a274e54e628a0b43e6977b18a" }
 
 [[package]]
 name = "iniconfig"
@@ -897,7 +897,7 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
+source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
 
 [package.optional-dependencies]
 tqdm = [
@@ -1065,12 +1065,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "id-manager", specifier = ">=0.2.0" },
-    { name = "id-manager", git = "https://github.com/ry-yoshida-dev/IDManager.git" },
+    { name = "id-manager", git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=main" },
     { name = "numpy" },
     { name = "opencv-contrib-python" },
-    { name = "progress-bar", extras = ["tqdm"], git = "https://github.com/ry-yoshida-dev/ProgressBar.git" },
+    { name = "progress-bar", extras = ["tqdm"], git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
     { name = "torch" },
-    { name = "torch-modules", git = "https://github.com/ry-yoshida-dev/TorchModules.git" },
+    { name = "torch-modules", git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=main" },
     { name = "video-handler", git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=main" },
 ]
 

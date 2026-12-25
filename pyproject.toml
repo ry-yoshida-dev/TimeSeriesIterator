@@ -17,12 +17,12 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "id-manager @ git+https://github.com/ry-yoshida-dev/IDManager.git",
+    "id-manager @ git+https://github.com/ry-yoshida-dev/IDManager.git@main",
     # A direct URL takes no version specifier, so the lower bound is a requirement of its own.
     "id-manager>=0.2.0",
     "video-handler @ git+https://github.com/ry-yoshida-dev/VideoHandler.git@main",
-    "progress-bar[tqdm] @ git+https://github.com/ry-yoshida-dev/ProgressBar.git",
-    "torch_modules @ git+https://github.com/ry-yoshida-dev/TorchModules.git",
+    "progress-bar[tqdm] @ git+https://github.com/ry-yoshida-dev/ProgressBar.git@main",
+    "torch_modules @ git+https://github.com/ry-yoshida-dev/TorchModules.git@main",
     "numpy",
     "opencv-contrib-python",
     "torch",
