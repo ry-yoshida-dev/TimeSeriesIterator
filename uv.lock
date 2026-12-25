@@ -1071,7 +1071,7 @@ requires-dist = [
     { name = "progress-bar", extras = ["tqdm"], git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
     { name = "torch" },
     { name = "torch-modules", git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=main" },
-    { name = "video-handler", git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=main" },
+    { name = "video-handler", git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=auto-refactoring" },
 ]
 
 [package.metadata.requires-dev]
@@ -1156,7 +1156,7 @@ wheels = [
 [[package]]
 name = "torch-modules"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/TorchModules.git#b1cd846bb277405d60ac47c70291f16b0bdab40f" }
+source = { git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=main#b1cd846bb277405d60ac47c70291f16b0bdab40f" }
 dependencies = [
     { name = "numpy" },
     { name = "omegaconf" },
@@ -1261,7 +1261,7 @@ wheels = [
 [[package]]
 name = "video-handler"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=main#958981115155e509db8976e648333f3ece95e5d2" }
+source = { git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=auto-refactoring#4239582b4c0cb65f054600b45e038e5571f33fee" }
 dependencies = [
     { name = "numpy" },
     { name = "opencv-contrib-python" },
