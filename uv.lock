@@ -194,7 +194,7 @@ wheels = [
 [[package]]
 name = "id-manager"
 version = "0.2.0"
-source = { git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=main#8b660bdcceb4ac2a274e54e628a0b43e6977b18a" }
+source = { git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=v0.2.0#f8ad55376359786edea5f65fd75913e318a42515" }
 
 [[package]]
 name = "iniconfig"
@@ -897,7 +897,7 @@ wheels = [
 [[package]]
 name = "progress-bar"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main#1fa64ad0923f6fd90504c8d0df85118d4377e27e" }
+source = { git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=v0.1.0#710b8de6000c3967d07ab0fd9e2bbb8fe679b296" }
 
 [package.optional-dependencies]
 tqdm = [
@@ -1065,12 +1065,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "id-manager", specifier = ">=0.2.0" },
-    { name = "id-manager", git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=main" },
+    { name = "id-manager", git = "https://github.com/ry-yoshida-dev/IDManager.git?rev=v0.2.0" },
     { name = "numpy" },
     { name = "opencv-contrib-python" },
-    { name = "progress-bar", extras = ["tqdm"], git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=main" },
+    { name = "progress-bar", extras = ["tqdm"], git = "https://github.com/ry-yoshida-dev/ProgressBar.git?rev=v0.1.0" },
     { name = "torch" },
-    { name = "torch-modules", git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=main" },
+    { name = "torch-modules", git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=v0.0.1" },
     { name = "video-handler", git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=auto-refactoring" },
 ]
 
@@ -1156,7 +1156,7 @@ wheels = [
 [[package]]
 name = "torch-modules"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/TorchModules.git?rev=main#b1cd846bb277405d60ac47c70291f16b0bdab40f" }
+source = { git = "https://github.com/ry-yoshida-dev/TorchModules.git#dd7e53d5c912798736c68f9fa8a9090840ed503d" }
 dependencies = [
     { name = "numpy" },
     { name = "omegaconf" },
@@ -1261,7 +1261,7 @@ wheels = [
 [[package]]
 name = "video-handler"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=auto-refactoring#4239582b4c0cb65f054600b45e038e5571f33fee" }
+source = { git = "https://github.com/ry-yoshida-dev/VideoHandler.git?rev=auto-refactoring#3dd8cac5e47139512a383a38982d6ccea77406c6" }
 dependencies = [
     { name = "numpy" },
     { name = "opencv-contrib-python" },
