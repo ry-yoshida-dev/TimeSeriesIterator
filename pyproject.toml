@@ -17,12 +17,12 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "id-manager @ git+https://github.com/ry-yoshida-dev/IDManager.git@v0.2.0",
+    "id-manager>=0.2.0",
     # A direct URL takes no version specifier, so the lower bound is a requirement of its own.
     "id-manager>=0.2.0",
-    "video-handler @ git+https://github.com/ry-yoshida-dev/VideoHandler.git@auto-refactoring",
-    "progress-bar[tqdm] @ git+https://github.com/ry-yoshida-dev/ProgressBar.git@v0.1.0",
-    "torch_modules @ git+https://github.com/ry-yoshida-dev/TorchModules.git@v0.0.1",
+    "video-handler>=0.0.2",
+    "progress-bar[tqdm]>=0.1.0",
+    "torch_modules>=0.0.1",
     "numpy",
     "opencv-contrib-python",
     "torch",
@@ -53,6 +53,17 @@ dev = [
 
 [tool.uv]
 exclude-newer = "7 days"
+exclude-newer-package = {id-manager = false, progress-bar = false, torch-modules = false, video-handler = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+id-manager = {index = "ry-yoshida-dev"}
+progress-bar = {index = "ry-yoshida-dev"}
+torch-modules = {index = "ry-yoshida-dev"}
+video-handler = {index = "ry-yoshida-dev"}
 
 [tool.ruff]
 target-version = "py312"
