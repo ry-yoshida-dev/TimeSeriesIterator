@@ -18,9 +18,7 @@ classifiers = [
 ]
 dependencies = [
     "id-manager>=0.2.0",
-    # A direct URL takes no version specifier, so the lower bound is a requirement of its own.
-    "id-manager>=0.2.0",
-    "video-handler>=0.0.2",
+    "video-handler>=0.1.0",
     "progress-bar[tqdm]>=0.1.0",
     "torch_modules>=0.0.1",
     "numpy",
@@ -53,7 +51,7 @@ dev = [
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {id-manager = false, progress-bar = false, torch-modules = false, video-handler = false}
+exclude-newer-package = {id-manager = false, parameter-validator = false, progress-bar = false, torch-modules = false, video-handler = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
