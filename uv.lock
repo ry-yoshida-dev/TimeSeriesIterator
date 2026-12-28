@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T01:10:05.149615Z"
+exclude-newer = "2026-12-21T00:41:51.850045Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -1244,7 +1244,7 @@ wheels = [
 
 [[package]]
 name = "video-handler"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "numpy" },
@@ -1254,7 +1254,7 @@ dependencies = [
     { name = "torch-modules" },
     { name = "torchcodec" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/VideoHandler/releases/download/v0.1.0/video_handler-0.1.0.tar.gz", hash = "sha256:13ea26b78fee6f22c94cbdc9d053a863f84ebb624442067203f6ff8349ff823f" }
+sdist = { url = "https://github.com/ry-yoshida-dev/VideoHandler/releases/download/v0.2.0/video_handler-0.2.0.tar.gz", hash = "sha256:3ae249006a70ee426efbbbb3e7f25eda61c22d5a0af530cc84e6ebfe31b185bb" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/VideoHandler/releases/download/v0.1.0/video_handler-0.1.0-py3-none-any.whl", hash = "sha256:ec483b911b4e28fae6ed8c88e05de6c977be099e0ca89f392c38f4f27b3dad59" },
+    { url = "https://github.com/ry-yoshida-dev/VideoHandler/releases/download/v0.2.0/video_handler-0.2.0-py3-none-any.whl", hash = "sha256:9df4d90d6f090f1d21e5c1c91cceafcc369ba528a7a0f0d938d8fb2c77667057" },
 ]
