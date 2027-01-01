@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Self, override
 
 import numpy as np
@@ -160,12 +161,13 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
         """
         if self.video_reader is None:
             return
-        remaining = (
-            self.video_reader.metadata.frame_count - self.start_frame_index
-        ) % self.params.sampling_freq
-        self.start_frame_index = (
-            self.params.sampling_freq - remaining
-        ) % self.params.sampling_freq
+        frame_count = self.video_reader.metadata.frame_count
+        sampling_freq = self.params.sampling_freq
+        # No step falls in this file when the start lies past its end.
+        step_count = max(
+            0, math.ceil((frame_count - self.start_frame_index) / sampling_freq)
+        )
+        self.start_frame_index += step_count * sampling_freq - frame_count
 
     @override
     def close(self) -> None:
