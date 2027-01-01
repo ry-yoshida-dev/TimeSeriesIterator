@@ -37,6 +37,13 @@ class TimeSeriesIterationParametersTest(unittest.TestCase):
         self.assertFalse(params.is_exceeded_end_time_id(4))
         self.assertTrue(params.is_exceeded_end_time_id(5))
 
+    def test_the_first_frame_can_be_the_end_but_zero_cannot(self) -> None:
+        self.assertTrue(TimeSeriesIterationParameters(end_time_id=1).is_set_end_time_id)
+        with self.assertRaises(ValueError):
+            _ = TimeSeriesIterationParameters(
+                index_base=IndexBase.ZERO, start_time_id=0, end_time_id=0
+            )
+
     def test_an_unset_end_is_never_exceeded(self) -> None:
         params = TimeSeriesIterationParameters()
         self.assertFalse(params.is_set_end_time_id)
