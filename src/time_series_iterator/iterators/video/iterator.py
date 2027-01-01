@@ -75,8 +75,9 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
         -------
         list[int]: The end frame ids of the video files.
         """
-        end_frame_ids: list[int] = []
-        for path in self.paths:
+        # Files before the start file hold no frame of the sequence.
+        end_frame_ids: list[int] = [0] * self.params.start_video_file_index
+        for path in self.paths[self.params.start_video_file_index :]:
             with self._reader_factory.build(path) as video_reader:
                 end_frame_ids.append(video_reader.metadata.frame_count)
         return end_frame_ids
@@ -229,7 +230,7 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
 
     @property
     def end_frame_id(self) -> int:
-        """Total number of frames across all video files of the scene."""
+        """Total number of frames from the start file to the last one."""
         return self._cumulative_end_frame_ids[-1]
 
     @property

@@ -23,7 +23,8 @@ class VideoIterationParameters(TimeSeriesIterationParameters):
         decodes on the CPU. A device this machine cannot decode on resolves to
         `Device.CPU` with a warning.
     start_video_file_index: int
-        The starting index into a scene's video files.
+        The index of the video file the sequence starts with. Time ids, the length and
+        random access count from its first frame, and earlier files are not read.
     """
 
     video_backend: VideoBackend = VideoBackend.OPENCV

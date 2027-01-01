@@ -113,6 +113,20 @@ class VideoIteratorTest(unittest.TestCase):
                 [self._frame_index(frame) for _, frame in iterator], [2, 3, 4]
             )
 
+    def test_start_file_begins_the_ids_the_length_and_random_access(self) -> None:
+        params = VideoIterationParameters(
+            start_video_file_index=1, start_time_id=2, sampling_freq=2
+        )
+        with VideoIterator(self._write_videos(2, 3, 2), params) as iterator:
+            self.assertEqual(len(iterator), 5)
+            self.assertEqual(iterator.end_time_id, 5)
+            self.assertEqual(iterator.remaining_step_count, 2)
+            self.assertEqual(self._frame_index(iterator.get_sample(1)), 2)
+            self.assertEqual(self._frame_index(iterator.get_sample(4)), 5)
+            with self.assertRaises(ValueError):
+                _ = iterator.get_sample(6)
+            self.assertEqual(self._pairs(iterator), [(2, 3), (4, 5)])
+
     def test_a_start_past_the_first_files_reads_the_right_frames(self) -> None:
         paths = self._write_videos(3, 2, 4)
         for start_time_id, sampling_freq in ((5, 1), (4, 2), (6, 1), (9, 3)):
