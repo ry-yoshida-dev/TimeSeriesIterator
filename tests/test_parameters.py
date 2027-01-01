@@ -4,6 +4,14 @@ from time_series_iterator import IndexBase, TimeSeriesIterationParameters
 
 
 class TimeSeriesIterationParametersTest(unittest.TestCase):
+    def test_rejects_sampling_frequencies_below_one(self) -> None:
+        for frequency in (0, -1):
+            with self.subTest(frequency=frequency):
+                with self.assertRaisesRegex(ValueError, "at least 1"):
+                    _ = TimeSeriesIterationParameters(sampling_freq=frequency)
+                with self.assertRaisesRegex(ValueError, "at least 1"):
+                    _ = TimeSeriesIterationParameters(pre_sampled_freq=frequency)
+
     def test_rejects_a_start_below_the_index_base(self) -> None:
         with self.assertRaisesRegex(ValueError, "index base"):
             _ = TimeSeriesIterationParameters(start_time_id=0)
