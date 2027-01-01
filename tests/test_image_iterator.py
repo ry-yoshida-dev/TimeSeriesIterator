@@ -85,6 +85,20 @@ class ImageIteratorTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "1.png"):
             _ = iterator.get_sample(2)
 
+    def test_an_unreadable_image_is_named_and_can_be_skipped(self) -> None:
+        paths = self._write_images(3)
+        _ = Path(paths[1]).write_bytes(b"not an image")
+        iterator = ImageIterator(paths, TimeSeriesIterationParameters())
+        self.assertEqual(next(iterator)[0], 1)
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "1.png"):
+                _ = next(iterator)
+        self.assertEqual(iterator.skip(), 2)
+        time_id, image = next(iterator)
+        self.assertEqual((time_id, self._brightness(image)), (3, 2))
+        with self.assertRaises(StopIteration):
+            _ = next(iterator)
+
     def test_rejects_missing_paths(self) -> None:
         params = TimeSeriesIterationParameters()
         with self.assertRaises(ValueError):
