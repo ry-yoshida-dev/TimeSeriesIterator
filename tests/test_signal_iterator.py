@@ -246,6 +246,27 @@ class SignalIteratorTest(unittest.TestCase):
         self.assertEqual(by_index.read(1).shape, ())
         self.assertEqual(float(by_index.read(1)), 3.0)
 
+    def test_header_is_split_like_the_samples(self) -> None:
+        for name, delimiter, header in (
+            ("empty_first_name.tsv", "\t", "\tx\ty"),
+            ("quoted_delimiter.csv", ",", '"a,b",x,y'),
+            ("space_before_quote.csv", ",", 't, "x" , "y"'),
+            ("whitespace.txt", None, '  t  "x" y'),
+        ):
+            path = self.directory / name
+            separator = delimiter or " "
+            _ = path.write_text(
+                f"{header}\n{separator.join('012')}\n", encoding="utf-8"
+            )
+            with self.subTest(name=name):
+                source = DelimitedTextSignalSource(
+                    str(path),
+                    delimiter=delimiter,
+                    is_header_present=True,
+                    columns=["y", "x"],
+                )
+                np.testing.assert_array_equal(source.read(0), [2.0, 1.0])
+
     def test_csv_rejects_unresolvable_columns(self) -> None:
         path = self.directory / "signal.csv"
         _ = path.write_text("x\n1\n", encoding="utf-8")
