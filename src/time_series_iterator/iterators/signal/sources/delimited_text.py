@@ -1,3 +1,5 @@
+import csv
+
 import numpy as np
 
 from .array import ArraySignalSource
@@ -104,14 +106,40 @@ class DelimitedTextSignalSource(ArraySignalSource):
                 f"Column names require is_header_present=True, given: {names}"
             )
 
-        with open(path, encoding=encoding) as file:
-            header = file.readline().strip().split(delimiter)
-        index_by_name = {
-            name.strip().strip('"'): index for index, name in enumerate(header)
-        }
+        header = self._read_header(path, delimiter, encoding)
+        index_by_name = {name: index for index, name in enumerate(header)}
         unknown_names = [name for name in names if name not in index_by_name]
         if len(unknown_names) > 0:
             raise ValueError(
                 f"Unknown columns {unknown_names} in {path}, available: {list(index_by_name)}"
             )
         return [index_by_name[name] for name in names]
+
+    def _read_header(
+        self, path: str, delimiter: str | None, encoding: str
+    ) -> list[str]:
+        """
+        Read the column names of the first line, splitting it as the samples are.
+
+        Parameters
+        ----------
+        path: str
+            The path to the file.
+        delimiter: str | None
+            The field separator, or None for any whitespace.
+        encoding: str
+            The text encoding.
+
+        Returns
+        -------
+        list[str]: The names, without quotes and surrounding whitespace.
+        """
+        with open(path, encoding=encoding, newline="") as file:
+            if delimiter is None:
+                return [name.strip('"') for name in file.readline().split()]
+            # A space before a quote would otherwise make the quote part of the name.
+            rows = csv.reader(
+                file, delimiter=delimiter, skipinitialspace=delimiter != " "
+            )
+            empty_header: list[str] = []
+            return [name.strip() for name in next(rows, empty_header)]

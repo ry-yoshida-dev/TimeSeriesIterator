@@ -1,11 +1,14 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from functools import cached_property
 from pathlib import Path
-from typing import override
+from typing import Self, cast, override
 
 import numpy as np
 import torch
+from progress_bar import ProgressBarBackend
 
 from time_series_iterator import (
     ArraySignalSource,
@@ -31,6 +34,55 @@ class SquareSignalSource(SignalSource):
     @override
     def __len__(self) -> int:
         return 4
+
+
+class EmptySignalSource(SignalSource):
+    @override
+    def _read_sample(self, index: int) -> NumericArray:
+        raise IndexError(index)
+
+    @override
+    def __len__(self) -> int:
+        return 0
+
+
+class CountdownIterator(TimeSeriesIterator):
+    """Iterator of 2, 1, which offers no way to skip without reading."""
+
+    def __init__(self, params: TimeSeriesIterationParameters) -> None:
+        super().__init__(params)
+        self.remaining: int = 2
+
+    @override
+    def _next_data(self) -> NumericArray | None:
+        if self.remaining == 0:
+            return None
+        self.remaining -= 1
+        return np.asarray(float(self.remaining + 1))
+
+    @override
+    def get_sample(self, time_id: int) -> NumericArray:
+        return np.asarray(float(2 - self.sample_index_of(time_id)))
+
+    @override
+    def close(self) -> None:
+        self.remaining = 0
+
+    @override
+    def __len__(self) -> int:
+        return 2
+
+    @property
+    @override
+    def end_time_id(self) -> int:
+        return 2
+
+    @classmethod
+    @override
+    def from_paths(
+        cls, paths: list[str], params: TimeSeriesIterationParameters | None = None
+    ) -> Self:
+        return cls(params or TimeSeriesIterationParameters())
 
 
 class SignalIteratorTest(unittest.TestCase):
@@ -194,6 +246,27 @@ class SignalIteratorTest(unittest.TestCase):
         self.assertEqual(by_index.read(1).shape, ())
         self.assertEqual(float(by_index.read(1)), 3.0)
 
+    def test_header_is_split_like_the_samples(self) -> None:
+        for name, delimiter, header in (
+            ("empty_first_name.tsv", "\t", "\tx\ty"),
+            ("quoted_delimiter.csv", ",", '"a,b",x,y'),
+            ("space_before_quote.csv", ",", 't, "x" , "y"'),
+            ("whitespace.txt", None, '  t  "x" y'),
+        ):
+            path = self.directory / name
+            separator = delimiter or " "
+            _ = path.write_text(
+                f"{header}\n{separator.join('012')}\n", encoding="utf-8"
+            )
+            with self.subTest(name=name):
+                source = DelimitedTextSignalSource(
+                    str(path),
+                    delimiter=delimiter,
+                    is_header_present=True,
+                    columns=["y", "x"],
+                )
+                np.testing.assert_array_equal(source.read(0), [2.0, 1.0])
+
     def test_csv_rejects_unresolvable_columns(self) -> None:
         path = self.directory / "signal.csv"
         _ = path.write_text("x\n1\n", encoding="utf-8")
@@ -247,6 +320,57 @@ class SignalIteratorTest(unittest.TestCase):
             )
         with self.assertRaises(FileNotFoundError):
             _ = SignalIterator.from_paths([str(self.directory / "missing.npy")], params)
+
+    def test_rejects_an_empty_source(self) -> None:
+        with self.assertRaises(ValueError):
+            _ = SignalIterator(EmptySignalSource(), TimeSeriesIterationParameters())
+        with self.assertRaises(ValueError):
+            _ = ConcatenatedSignalSource([SquareSignalSource(), EmptySignalSource()])
+
+    def test_skip_falls_back_to_reading_the_data(self) -> None:
+        iterator = CountdownIterator(TimeSeriesIterationParameters())
+        self.assertEqual(iterator.skip(), 1)
+        time_id, sample = next(iterator)
+        self.assertEqual((time_id, float(sample)), (2, 1.0))
+        with self.assertRaises(StopIteration):
+            _ = iterator.skip()
+
+    def test_progress_bar_yields_the_same_pairs(self) -> None:
+        for is_enabled in (True, False):
+            iterator = SignalIterator(
+                ArraySignalSource([5.0, 6.0, 7.0]), TimeSeriesIterationParameters()
+            )
+            stream = io.StringIO()
+            with self.subTest(is_enabled=is_enabled), redirect_stderr(stream):
+                pairs = [
+                    (time_id, float(sample))
+                    for time_id, sample in iterator.with_progress_bar(
+                        description="samples",
+                        backend=ProgressBarBackend.TQDM,
+                        is_enabled=is_enabled,
+                    )
+                ]
+                self.assertEqual(pairs, [(1, 5.0), (2, 6.0), (3, 7.0)])
+                self.assertEqual("3/3" in stream.getvalue(), is_enabled)
+                self.assertEqual("samples" in stream.getvalue(), is_enabled)
+
+    def test_npz_with_a_single_array_needs_no_name(self) -> None:
+        path = self.directory / "signal.npz"
+        np.savez(path, only=np.arange(3.0))
+        self.assertEqual(float(NumpyFileSignalSource(str(path)).read(2)), 2.0)
+
+    def test_csv_rejects_mixed_columns_and_text_fields(self) -> None:
+        path = self.directory / "signal.csv"
+        _ = path.write_text("x,y\n1,a\n", encoding="utf-8")
+        mixed = cast(list[str], ["x", 1])
+        with self.assertRaisesRegex(ValueError, "all indices or all names"):
+            _ = DelimitedTextSignalSource(
+                str(path), is_header_present=True, columns=mixed
+            )
+        with self.assertRaises(ValueError):
+            _ = DelimitedTextSignalSource(
+                str(path), is_header_present=True, columns=["y"]
+            )
 
 
 if __name__ == "__main__":

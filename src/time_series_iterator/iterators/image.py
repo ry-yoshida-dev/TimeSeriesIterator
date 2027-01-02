@@ -62,11 +62,40 @@ class ImageIterator(FileTimeSeriesIterator, source_type=SourceType.IMAGE):
         Returns
         -------
         NumericArray | None: The next data from the image iterator.
+
+        Raises
+        ------
+        ValueError: If the image cannot be read. The iterator stays at it, so `skip`
+            steps over it.
         """
-        index = self.file_id_manager.next_id()
+        index = self.file_id_manager.current_id
         if index >= len(self.paths):
             return None
-        return cv2.imread(self.paths[index])
+        image = self._read_image(index)
+        _ = self.file_id_manager.next_id()
+        return image
+
+    def _read_image(self, index: int) -> NumericArray:
+        """
+        Read one stored image.
+
+        Parameters
+        ----------
+        index: int
+            Zero-based index into `paths`.
+
+        Returns
+        -------
+        NumericArray: The image.
+
+        Raises
+        ------
+        ValueError: If the image cannot be read.
+        """
+        image = cv2.imread(self.paths[index])
+        if image is None:
+            raise ValueError(f"Failed to load image from path: {self.paths[index]}")
+        return image
 
     @override
     def _skip_data(self) -> bool:
@@ -110,11 +139,7 @@ class ImageIterator(FileTimeSeriesIterator, source_type=SourceType.IMAGE):
         ValueError: If the time id addresses no stored image, or the image
             cannot be read.
         """
-        path = self.paths[self.sample_index_of(time_id)]
-        image = cv2.imread(path)
-        if image is None:
-            raise ValueError(f"Failed to load image from path: {path}")
-        return image
+        return self._read_image(self.sample_index_of(time_id))
 
     @override
     def __str__(self) -> str:

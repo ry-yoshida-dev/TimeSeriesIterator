@@ -32,7 +32,7 @@ class TimeSeriesIterationParameters:
 
     Raises
     ------
-    ValueError: If start_time_id is below index_base or off the pre-sampled grid,
+    ValueError: If a sampling frequency is below 1, start_time_id is below index_base or off the pre-sampled grid,
         or end_time_id is neither -1 nor a positive id not before start_time_id.
     """
 
@@ -47,6 +47,11 @@ class TimeSeriesIterationParameters:
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
+        if self.pre_sampled_freq < 1 or self.sampling_freq < 1:
+            raise ValueError(
+                "pre_sampled_freq and sampling_freq must be at least 1, "
+                + f"given: {self.pre_sampled_freq} and {self.sampling_freq}"
+            )
         if self.start_time_id < self.index_base.value:
             raise ValueError(
                 f"start_step_id must be greater than or equal to the index base ({self.index_base.value})"

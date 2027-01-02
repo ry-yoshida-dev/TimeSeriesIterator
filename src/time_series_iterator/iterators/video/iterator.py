@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Self, override
 
 import numpy as np
@@ -74,8 +75,9 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
         -------
         list[int]: The end frame ids of the video files.
         """
-        end_frame_ids: list[int] = []
-        for path in self.paths:
+        # Files before the start file hold no frame of the sequence.
+        end_frame_ids: list[int] = [0] * self.params.start_video_file_index
+        for path in self.paths[self.params.start_video_file_index :]:
             with self._reader_factory.build(path) as video_reader:
                 end_frame_ids.append(video_reader.metadata.frame_count)
         return end_frame_ids
@@ -160,12 +162,13 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
         """
         if self.video_reader is None:
             return
-        remaining = (
-            self.video_reader.metadata.frame_count - self.start_frame_index
-        ) % self.params.sampling_freq
-        self.start_frame_index = (
-            self.params.sampling_freq - remaining
-        ) % self.params.sampling_freq
+        frame_count = self.video_reader.metadata.frame_count
+        sampling_freq = self.params.sampling_freq
+        # No step falls in this file when the start lies past its end.
+        step_count = max(
+            0, math.ceil((frame_count - self.start_frame_index) / sampling_freq)
+        )
+        self.start_frame_index += step_count * sampling_freq - frame_count
 
     @override
     def close(self) -> None:
@@ -227,7 +230,7 @@ class VideoIterator(FileTimeSeriesIterator, source_type=SourceType.VIDEO):
 
     @property
     def end_frame_id(self) -> int:
-        """Total number of frames across all video files of the scene."""
+        """Total number of frames from the start file to the last one."""
         return self._cumulative_end_frame_ids[-1]
 
     @property
